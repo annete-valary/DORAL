@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;800&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins;}
+
+body{
+    height:100vh;
+    overflow:hidden;
+    background:linear-gradient(120deg,#ff9a9e,#fad0c4,#fbc2eb,#a6c1ee);
+    background-size:400% 400%;
+    animation:bgMove 12s infinite alternate;
+}
+@keyframes bgMove{0%{background-position:left;}100%{background-position:right;}}
+
+canvas{position:absolute;top:0;left:0;}
+
+/* CENTER AREA */
+.container{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    text-align:center;
+    color:white;
+    z-index:5;
+}
+
+/* RAINBOW NAME */
+#name{
+    font-size:80px;
+    font-weight:800;
+    letter-spacing:4px;
+    background:linear-gradient(90deg,#ff4e9b,#ff7a18,#ffd200,#47ff8a,#00cfff,#b86bff);
+    background-size:400%;
+    -webkit-background-clip:text;
+    color:transparent;
+    animation:rainbowMove 6s linear infinite, glow 2s infinite alternate;
+}
+@keyframes rainbowMove{0%{background-position:0%;}100%{background-position:400%;}}
+@keyframes glow{
+    from{text-shadow:0 0 10px white,0 0 20px pink;}
+    to{text-shadow:0 0 30px white,0 0 60px hotpink;}
+}
+
+.subtitle{
+    font-size:20px;
+    margin-top:15px;
+    opacity:0;
+    animation:fadeIn 2s forwards 1s;
+}
+@keyframes fadeIn{to{opacity:1;}}
+
+/* BUTTON */
+button{
+    margin-top:30px;
+    padding:14px 28px;
+    border:none;
+    border-radius:30px;
+    font-size:18px;
+    background:white;
+    color:#ff4e9b;
+    cursor:pointer;
+    animation:pulse 2s infinite;
+}
+@keyframes pulse{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.1);}
+    100%{transform:scale(1);}
+}
+
+/* POPUP */
+.popup{
+    position:fixed;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%) scale(0);
+    background:white;
+    color:#333;
+    padding:30px;
+    width:320px;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 0 30px rgba(0,0,0,.2);
+    transition:.5s;
+    z-index:10;
+}
+.popup.show{transform:translate(-50%,-50%) scale(1);}
+
+/* SPARKLES */
+.sparkle{
+    position:absolute;
+    width:6px;
+    height:6px;
+    background:white;
+    border-radius:50%;
+    animation:twinkle linear infinite;
+}
+@keyframes twinkle{
+    0%{opacity:0;transform:scale(0);}
+    50%{opacity:1;transform:scale(1);}
+    100%{opacity:0;transform:scale(0);}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="container">
+    <h1 id="name"></h1>
+    <div class="subtitle">Wishing you laughter, love and endless cake</div>
+    <button onclick="showLetter()">Open Surprise</button>
+</div>
+
+<div class="popup" id="letter">
+    <h2>A Special Message</h2>
+    <p>
+        Today the universe celebrates you.
+        May your dreams grow wings, your cake grow layers,
+        and your smile never fade.
+    </p>
+    <button onclick="hideLetter()">Close</button>
+</div>
+
+<script>
+// CHANGE NAME HERE
+const birthdayName = "DORAL";
+
+/* typing animation */
+let i=0;
+function typeName(){
+    if(i<birthdayName.length){
+        document.getElementById("name").innerHTML += birthdayName.charAt(i);
+        i++;
+        setTimeout(typeName,150);
+    }
+}
+typeName();
+
+/* popup */
+function showLetter(){document.getElementById("letter").classList.add("show");}
+function hideLetter(){document.getElementById("letter").classList.remove("show");}
+
+/* sparkles */
+for(let i=0;i<80;i++){
+    let s=document.createElement("div");
+    s.className="sparkle";
+    s.style.left=Math.random()*100+"vw";
+    s.style.top=Math.random()*100+"vh";
+    s.style.animationDuration=(2+Math.random()*3)+"s";
+    document.body.appendChild(s);
+}
+
+/* fireworks */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+let particles=[];
+
+function createFirework(){
+    let x=Math.random()*canvas.width;
+    let y=Math.random()*canvas.height/2;
+    for(let i=0;i<80;i++){
+        particles.push({x:x,y:y,dx:(Math.random()-0.5)*6,dy:(Math.random()-0.5)*6,life:100});
+    }
+}
+
+function animate(){
+    ctx.fillStyle="rgba(0,0,0,0.2)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    particles.forEach((p,i)=>{
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,2,0,Math.PI*2);
+        ctx.fillStyle=`hsl(${Math.random()*360},100%,60%)`;
+        ctx.fill();
+        p.x+=p.dx; p.y+=p.dy; p.life--;
+        if(p.life<=0) particles.splice(i,1);
+    });
+    requestAnimationFrame(animate);
+}
+setInterval(createFirework,1200);
+animate();
+</script>
+
+</body>
+</html>
